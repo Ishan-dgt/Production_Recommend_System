@@ -1,0 +1,88 @@
+# ============================================================
+# config.yaml - Central Configuration for CineMatch Pro
+# ============================================================
+
+app:
+  name: "CineMatch Pro"
+  version: "1.0.0"
+  description: "End-to-End Hybrid Recommendation System"
+  debug: false
+
+data:
+  dataset: "movielens-1m"          # movielens-100k | movielens-1m | movielens-25m
+  raw_path: "data/raw"
+  processed_path: "data/processed"
+  min_ratings_per_user: 5
+  min_ratings_per_item: 5
+  test_size: 0.2
+  random_state: 42
+
+models:
+  saved_path: "models/saved"
+
+  collaborative_filtering:
+    method: "item-item"             # user-user | item-item
+    similarity_metric: "cosine"     # cosine | pearson | jaccard
+    k_neighbors: 30
+    min_k: 5
+
+  content_based:
+    vectorizer: "tfidf"             # tfidf | word2vec | bert
+    max_features: 5000
+    ngram_range: [1, 2]
+    top_n: 20
+
+  matrix_factorization:
+    algorithm: "SVD"                # SVD | SVDpp | NMF | ALS
+    n_factors: 100
+    n_epochs: 30
+    lr_all: 0.005
+    reg_all: 0.02
+    random_state: 42
+
+  hybrid:
+    cf_weight: 0.4
+    cbf_weight: 0.3
+    mf_weight: 0.3
+    min_ratings_for_cf: 5          # Fall back to CBF if user has fewer ratings
+
+  user_segmentation:
+    algorithm: "kmeans"             # kmeans | dbscan
+    n_clusters: 5
+    random_state: 42
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  top_n_recommendations: 10
+  cache_ttl_seconds: 3600          # 1 hour
+
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+  password: null
+
+logging:
+  level: "INFO"
+  file: "logs/recsys.log"
+  rotation: "10 MB"
+  retention: "30 days"
+
+monitoring:
+  enable_prometheus: true
+  prometheus_port: 9090
+  enable_sentry: false
+  sentry_dsn: ""
+
+evaluation:
+  k_values: [5, 10, 20]
+  metrics:
+    - rmse
+    - mae
+    - precision_at_k
+    - recall_at_k
+    - ndcg_at_k
+    - coverage
+    - diversity
